@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: CanDoItAll.Mcp
+      - uses: actions/checkout@v6
+        with:
+          repository: fyziktom/CanDoItAll.CodeAnalysis
+          ref: 1e2455304db7954a1c776d745059086610f7b3b9
+          path: CanDoItAll.CodeAnalysis
+      - uses: actions/checkout@v6
+        with:
+          repository: fyziktom/CanDoItAll.Components
+          ref: b5c2ad48d4e8bc90cbfa8267dbd61d375094a6b1
+          path: CanDoItAll.Components
+      - uses: actions/checkout@v6
+        with:
+          repository: fyziktom/CanDoItAll
+          ref: 2bc1551249e283be8606387fec63b4b2fcade670
+          path: CanDoItAll
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: CanDoItAll.Mcp/global.json
+      - name: Build and run stable MCP tests
+        working-directory: CanDoItAll.Mcp
+        shell: pwsh
+        run: ./tools/validation/Test-Repository.ps1

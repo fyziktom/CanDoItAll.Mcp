@@ -62,9 +62,7 @@ solution entries.
 
 ### Components Local Package Feed
 
-`NuGet.config` includes `..\CanDoItAll\ExternalPackages` because current Components
-packages are produced into that workspace-owned feed. The source list is deterministic,
-but the feed is not an independently reproducible release source.
+The default Components MCP builds against the reviewed Components source revision used by CI. Released package mode uses nuget.org.
 
 Exit condition: publish the required Components packages to an approved stable feed or
 add a separately owned, reproducible package-production contract; then remove the sibling

@@ -40,7 +40,7 @@ public sealed partial class ComponentCatalogService
             [],
             ["_content/CanDoItAll.Components.BaseLib/css/material-symbols.css", "_content/CanDoItAll.Components.BaseLib/css/output.css"],
             "/layout",
-            ["Wrap the interactive app in `<ThemeHost>`; its `data-ui-theme` boundary selects the semantic `--tone-*` colors defined in `Tailwind/theme.css`.", "Load app-owned theme overrides after BaseLib CSS and pair background, foreground, and border tones.", "Mount `<DialogHost />`, `<Tooltip />`, and `<Notification />` once in the interactive layout."]),
+            ["Wrap the interactive app in `<ThemeHost>`; its `data-ui-theme` boundary selects the semantic `--tone-*` colors defined in `Tailwind/theme.css`.", "Use Stack and Grid for layout, SummaryTile or CompactStatStrip for metrics, and Alert or StatusBadge for feedback. Replace local palettes and duplicated control rules with semantic component parameters. Native GET/POST form controls can use the BaseLib form-input / ui-input and form-select / ui-select classes from Tailwind/forms/form-controls.css.", "Include the host .styles.css bundle for isolated component styles. Load app-owned theme overrides after BaseLib CSS and pair background, foreground, and border tones.", "Mount `<DialogHost />`, `<Tooltip />`, and `<Notification />` once in the interactive layout."]),
         new(
             "CanvasLib",
             "CanDoItAll.Components.CanvasLib",

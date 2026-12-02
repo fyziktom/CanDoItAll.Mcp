@@ -42,7 +42,7 @@ Direct package references are maintained in
 
 This project is an adapter for agent-facing tooling. It must stay thin over canonical app/module services and should not become a second implementation of product behavior.
 
-Public component types, parameters, enum values, and defaults are reflected from the assemblies referenced by this project. Package mode remains pinned to the published library version. For coordinated development against the sibling Components checkout, explicitly use `-p:UseLocalCanDoItAllLibraries=true` during restore and build. `CanDoItAllComponentsRoot` can override the sibling location. This mode references the sandbox catalog library without starting or referencing its executable host.
+Public component types, parameters, enum values, and defaults are reflected from the assemblies referenced by this project. Package mode remains pinned to the published library version. The default build uses the sibling Components checkout. Set `-p:UseLocalCanDoItAllLibraries=false` for released package mode. `CanDoItAllComponentsRoot` can override the sibling location. This mode references the sandbox catalog library without starting or referencing its executable host.
 
 The `ui-refactoring-v2` contract and its focused tests require source mode until matching packages are published. Do not infer a new API from the repository's package version alone or reuse an `obj/project.assets.json` restored in a different mode. Rebuild and restart the MCP after changing the referenced library contract; source-derived usage examples alone do not prove that the running server reflects it.
 

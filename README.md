@@ -45,7 +45,7 @@ boundaries and current standards-adoption exceptions.
 
 - The .NET 10 SDK feature band pinned by `global.json`.
 - Sibling checkouts of `CanDoItAll` and `CanDoItAll.CodeAnalysis`.
-- Current component packages under `..\CanDoItAll\ExternalPackages`.
+- A sibling `CanDoItAll.Components` checkout for the current component catalog.
 - Windows for the tray application and the machine-level resetup workflow.
 
 The sibling requirements are explicit local-workspace dependencies. They are not

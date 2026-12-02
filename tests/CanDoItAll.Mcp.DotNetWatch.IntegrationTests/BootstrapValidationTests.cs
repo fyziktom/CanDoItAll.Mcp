@@ -24,7 +24,7 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
         var server = servers.GetProperty("candoitall_dotnetwatch");
 
         Assert.Equal("stdio", server.GetProperty("type").GetString());
-        Assert.Equal("powershell", server.GetProperty("command").GetString(), ignoreCase: true);
+        Assert.Equal(ValidationHarness.PowerShellCommand, server.GetProperty("command").GetString(), ignoreCase: true);
 
         var args = server.GetProperty("args")
             .EnumerateArray()
@@ -46,9 +46,12 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
 
         var mermaidServer = servers.GetProperty("candoitall_mermaid");
         Assert.Equal("stdio", mermaidServer.GetProperty("type").GetString());
+        var mermaidExecutable = OperatingSystem.IsWindows()
+            ? "CanDoItAll.Mcp.Mermaid.exe"
+            : "CanDoItAll.Mcp.Mermaid";
         Assert.Contains(
-            @".artifacts\mcp-installs\CanDoItAll.Mcp.Mermaid\current\CanDoItAll.Mcp.Mermaid.exe",
-            mermaidServer.GetProperty("command").GetString(),
+            $".artifacts/mcp-installs/CanDoItAll.Mcp.Mermaid/current/{mermaidExecutable}",
+            mermaidServer.GetProperty("command").GetString()?.Replace('\\', '/'),
             StringComparison.OrdinalIgnoreCase);
 
         var mermaidArgs = mermaidServer.GetProperty("args")
@@ -56,7 +59,8 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
             .Select(static value => value.GetString() ?? string.Empty)
             .ToArray();
 
-        Assert.Contains("${workspaceFolder}\\CanDoItAll.Mcp.Mermaid.settings.json", mermaidArgs, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("${workspaceFolder}/CanDoItAll.Mcp.Mermaid.settings.json",
+            mermaidArgs.Select(static argument => argument.Replace('\\', '/')), StringComparer.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -78,8 +82,8 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
                 "SolutionPath": "missing.slnx"
               },
               "DefaultApp": {
-                "ProjectPath": "src/CanDoItAll.Web/CanDoItAll.Web.csproj",
-                "WorkingDirectory": "src/CanDoItAll.Web",
+                "ProjectPath": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
+                "WorkingDirectory": "src/App/CanDoItAll.Web",
                 "Mode": "WatchRun",
                 "Configuration": "Debug",
                 "Framework": null,
@@ -107,12 +111,12 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
                 "ExtraArguments": []
               },
               "Tests": {
-                "DefaultTargetPath": "tests/CanDoItAll.Tests.Unit/CanDoItAll.Tests.Unit.csproj",
+                "DefaultTargetPath": "tests/Unit/CanDoItAll.Tests.Unit/CanDoItAll.Tests.Unit.csproj",
                 "DefaultWhenAppRunning": "StopAndResume",
                 "DefaultTimeoutMs": 1800000,
                 "RunnerPreference": "Auto",
                 "DefaultFilter": null,
-                "Projects": [ "tests/CanDoItAll.Tests.Unit/CanDoItAll.Tests.Unit.csproj" ]
+                "Projects": [ "tests/Unit/CanDoItAll.Tests.Unit/CanDoItAll.Tests.Unit.csproj" ]
               },
               "Logs": {
                 "BufferCapacity": 5000,
@@ -347,7 +351,7 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
         {
             using var process = new Process
             {
-                StartInfo = new ProcessStartInfo("powershell")
+                StartInfo = new ProcessStartInfo(ValidationHarness.PowerShellCommand)
                 {
                     WorkingDirectory = ValidationHarness.RepoRoot,
                     RedirectStandardError = true,
@@ -393,7 +397,7 @@ public sealed class BootstrapValidationTests : IAsyncLifetime
     {
         using var process = new Process
         {
-            StartInfo = new ProcessStartInfo("powershell")
+            StartInfo = new ProcessStartInfo(ValidationHarness.PowerShellCommand)
             {
                 WorkingDirectory = ValidationHarness.RepoRoot,
                 RedirectStandardError = true,

@@ -77,6 +77,7 @@ public sealed class InfrastructureTests
             var resolved = pathGuard.ResolveProjectPath(externalProject);
 
             Assert.Equal(Path.GetFullPath(externalProject), resolved);
+            Assert.Equal(Path.GetFullPath(externalProject), pathGuard.ResolveTargetPath(externalProject, configuration.SolutionPath));
         }
         finally
         {
@@ -85,6 +86,37 @@ public sealed class InfrastructureTests
                 Directory.Delete(externalRoot, recursive: true);
             }
         }
+    }
+
+    [Fact]
+    public void External_parent_does_not_expand_internal_project_roots() {
+        using var workspace = CreateWorkspace();
+        var options = CreateOptions(workspace.RootPath);
+        options.Security.AllowedExternalProjectRoots = [Directory.GetParent(workspace.RootPath)!.FullName];
+        var configuration = new RuntimeConfiguration(Options.Create(options));
+        var guard = new PathGuard(configuration);
+
+        var error = Assert.Throws<ToolInvocationException>(() =>
+            guard.ResolveTargetPath(Path.Combine(workspace.RootPath, "private", "App.csproj"), configuration.SolutionPath));
+
+        Assert.Equal("SecurityViolation", error.Code);
+    }
+
+    [Theory]
+    [InlineData("../outside.csproj")]
+    [InlineData("src/../../outside.csproj")]
+    [InlineData("../allowed-external-sibling/outside.csproj")]
+    public void PathGuard_Rejects_TargetOutsideAllowedRoots(string targetPath) {
+        using var workspace = CreateWorkspace();
+        var options = CreateOptions(workspace.RootPath);
+        options.Security.AllowedExternalProjectRoots = [Path.Combine(workspace.RootPath, "..", "allowed-external")];
+        var configuration = new RuntimeConfiguration(Options.Create(options));
+        var pathGuard = new PathGuard(configuration);
+
+        var exception = Assert.Throws<ToolInvocationException>(() => pathGuard.ResolveTargetPath(targetPath, configuration.SolutionPath));
+
+        Assert.Equal("PathOutsideWorkspace", exception.Code);
+        Assert.Equal(configuration.SolutionPath, pathGuard.ResolveTargetPath(null, configuration.SolutionPath));
     }
 
     [Fact]
@@ -371,9 +403,10 @@ public sealed class InfrastructureTests
     [Fact]
     public void BuildManagedArtifactsRoot_UsesStableTemplateCache()
     {
+        var workspaceRoot = Path.Combine(Path.GetTempPath(), "CanDoItAll.Mcp.DotNetWatch.Template");
         var template = new AppStartTemplate(
-            @"C:\repo\App.csproj",
-            @"C:\repo",
+            Path.Combine(workspaceRoot, "App.csproj"),
+            workspaceRoot,
             AppRunMode.WatchRun,
             "Debug",
             Framework: "net10.0",
@@ -382,16 +415,17 @@ public sealed class InfrastructureTests
             EnvironmentOverlay: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             Urls: []);
 
-        var artifactsRoot = AppRuntimeManager.BuildManagedArtifactsRoot(@"C:\repo", template);
+        var artifactsRoot = AppRuntimeManager.BuildManagedArtifactsRoot(workspaceRoot, template);
 
-        Assert.StartsWith(@"C:\repo\.mcp-state\artifacts\app-projects\", artifactsRoot, StringComparison.OrdinalIgnoreCase);
+        var artifactsPrefix = Path.Combine(workspaceRoot, ".mcp-state", "artifacts", "app-projects") + Path.DirectorySeparatorChar;
+        Assert.StartsWith(artifactsPrefix, artifactsRoot, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("app-", artifactsRoot, StringComparison.OrdinalIgnoreCase);
 
-        var sameTemplateRoot = AppRuntimeManager.BuildManagedArtifactsRoot(@"C:\repo", template);
+        var sameTemplateRoot = AppRuntimeManager.BuildManagedArtifactsRoot(workspaceRoot, template);
         Assert.Equal(artifactsRoot, sameTemplateRoot);
 
         var differentConfigurationRoot = AppRuntimeManager.BuildManagedArtifactsRoot(
-            @"C:\repo",
+            workspaceRoot,
             template with
             {
                 Configuration = "Release"

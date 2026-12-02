@@ -16,7 +16,7 @@ public sealed class CanDoItAllTools(IDotNetWatchToolInvoker invoker)
         => invoker.WorkspaceInfoAsync(includeHistory, includeConfigSnapshot, cancellationToken);
 
     [McpServerTool(Name = "candoitall_app_start", ReadOnly = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Starts a managed runtime from a project, published DLL, or executable through the persistent backend. Prefer one nearby change, wait for revision confirmation, then browser-check before widening scope.")]
+    [Description("Starts a managed runtime from a project, published DLL, or executable through the persistent backend. For UI edits, watch an explicit lightweight feature sandbox. For the full CanDoItAll host or expensive dependency rebuilds, use a targeted build and a normal or published runtime for integration proof.")]
     public Task<ToolEnvelope<AppStartData>> AppStartAsync(
         string? logicalAppId = null,
         string? projectPath = null,

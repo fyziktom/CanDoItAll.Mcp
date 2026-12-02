@@ -3,12 +3,11 @@
 ## Prerequisites
 
 - The .NET 10 SDK feature band pinned by `global.json`.
-- A sibling `CanDoItAll` checkout for the local Components package feed, resetup, and
+- A sibling `CanDoItAll` checkout for resetup and
   integration tests.
 - A sibling `CanDoItAll.CodeAnalysis` checkout for the CodeAnalytics MCP project
   references.
-- Current Components packages under `..\CanDoItAll\ExternalPackages`, as configured in
-  `NuGet.config`.
+- A sibling `CanDoItAll.Components` checkout at the revision in CI for the current UI catalog.
 
 These are current adoption constraints. See
 [Architecture And Ownership](architecture-and-ownership.md) for their exit conditions.
@@ -110,3 +109,7 @@ From this repository root:
 
 This command creates or replaces ignored shadow-build output in the sibling main
 repository.
+
+For a UI change, pass the smallest feature or sandbox project to the shared dotnetwatch server. Check the revision and browser state after one edit. If changes rebuild much of the full host, build the affected projects and validate the integrated route in a normal or published host. A timed-out wait is a reason to inspect status and logs before retrying.
+
+For architecture queries, call `code_analytics_snapshot_prepare` with the project path. Check the returned counts and blocking-error flag, then use the snapshot ID with a focused query. The original `code_analytics_snapshot_build` tool also returns the full facts for clients that require them.

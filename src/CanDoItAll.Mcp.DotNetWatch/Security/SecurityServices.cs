@@ -18,7 +18,11 @@ public sealed class PathGuard(RuntimeConfiguration configuration)
 
     public string ResolveTargetPath(string? path, string defaultPath)
     {
-        var resolved = ResolveInsideWorkspace(path ?? defaultPath);
+        var resolved = ResolvePath(path ?? defaultPath);
+        if (!configuration.AllowedExternalProjectRoots.Any(root => IsPathUnderRoot(resolved, root))) {
+            EnsureInsideWorkspace(resolved);
+        }
+
         if (string.Equals(resolved, configuration.SolutionPath, StringComparison.OrdinalIgnoreCase))
         {
             return resolved;
@@ -65,9 +69,10 @@ public sealed class PathGuard(RuntimeConfiguration configuration)
 
     public void EnsureAllowedProject(string path)
     {
-        if (configuration.AllowedProjectRoots.Any(root => IsPathUnderRoot(path, root)) ||
-            configuration.AllowedExternalProjectRoots.Any(root => IsPathUnderRoot(path, root)))
-        {
+        var allowedRoots = IsPathUnderRoot(path, configuration.WorkspaceRoot)
+            ? configuration.AllowedProjectRoots
+            : configuration.AllowedExternalProjectRoots;
+        if (allowedRoots.Any(root => IsPathUnderRoot(path, root))) {
             return;
         }
 
@@ -92,7 +97,7 @@ public sealed class PathGuard(RuntimeConfiguration configuration)
     {
         var normalizedRoot = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
         var normalizedPath = Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar;
-        return normalizedPath.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase);
+        return normalizedPath.StartsWith(normalizedRoot, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 }
 

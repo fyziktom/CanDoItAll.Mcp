@@ -1,7 +1,11 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using CanDoItAll.Mcp.Core.Contracts;
+using CanDoItAll.Mcp.Core.Observability;
 using CanDoItAll.Mcp.DotNetWatch.Backend;
+using CanDoItAll.Mcp.DotNetWatch.Configuration;
 using ModelContextProtocol.Client;
 
 namespace CanDoItAll.Mcp.DotNetWatch.IntegrationTests;
@@ -29,6 +33,8 @@ internal sealed class ValidationHarness : IAsyncDisposable
 
     public static string McpRepoRoot { get; } = ResolveMcpRepoRoot();
 
+    public static string PowerShellCommand { get; } = OperatingSystem.IsWindows() ? "powershell" : "pwsh";
+
     public static string ServerAssemblyPath { get; } = Path.Combine(
         AppContext.BaseDirectory,
         "CanDoItAll.Mcp.DotNetWatch.dll");
@@ -38,6 +44,40 @@ internal sealed class ValidationHarness : IAsyncDisposable
     public static string BackendRegistrationPath { get; } = Path.Combine(RepoRoot, ".mcp-state", "backend", "registration.json");
 
     public static string ShadowManifestPath { get; } = Path.Combine(RepoRoot, ".artifacts", "mcp-server-shadow", "current.json");
+
+    public static bool HasCompilerError(LogEntry entry) {
+        var text = Regex.Replace(entry.Text, @"\x1B\[[0-9;]*m", string.Empty, RegexOptions.NonBacktracking);
+        return text.Contains("error CS", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static async Task<DefaultAppOptions> ReadDefaultAppOptionsAsync() {
+        await using var stream = File.OpenRead(SettingsPath);
+        var settings = await JsonSerializer.DeserializeAsync<McpServerOptions>(stream, JsonOptions);
+        Assert.NotNull(settings);
+        return settings.DefaultApp;
+    }
+
+    public async Task<IReadOnlyList<LogEntry>> ReadOperationLogsAsync(string operationId) {
+        var entries = new List<LogEntry>();
+        var cursor = 0L;
+        while (true) {
+            var logs = await CallToolAsync<ToolEnvelope<OperationLogsData>>(
+                "candoitall_operation_logs",
+                new Dictionary<string, object?> {
+                    ["operationId"] = operationId,
+                    ["cursor"] = cursor
+                });
+            Assert.True(logs.Ok, logs.Error?.Message);
+            Assert.Null(logs.WorkflowGuidance);
+            var page = Assert.IsType<OperationLogsData>(logs.Data);
+            entries.AddRange(page.Entries);
+            Assert.True(page.NextCursor >= cursor, "Operation log cursor moved backwards.");
+            if (page.NextCursor == cursor) {
+                return entries;
+            }
+            cursor = page.NextCursor;
+        }
+    }
 
     public static string WrapperScriptPath { get; } = Path.Combine(
         McpRepoRoot,
@@ -72,7 +112,7 @@ internal sealed class ValidationHarness : IAsyncDisposable
         var transport = new StdioClientTransport(new StdioClientTransportOptions
         {
             Name = "CanDoItAll.Mcp.DotNetWatch.ValidationTests.Wrapper",
-            Command = "powershell",
+            Command = PowerShellCommand,
             Arguments =
             [
                 "-NoProfile",
@@ -122,7 +162,7 @@ internal sealed class ValidationHarness : IAsyncDisposable
         var transport = new StdioClientTransport(new StdioClientTransportOptions
         {
             Name = "CanDoItAll.Mcp.DotNetWatch.ValidationTests.Captured",
-            Command = "powershell",
+            Command = PowerShellCommand,
             Arguments =
             [
                 "-NoProfile",
@@ -206,7 +246,7 @@ internal sealed class ValidationHarness : IAsyncDisposable
     {
         using var process = new Process
         {
-            StartInfo = new ProcessStartInfo("powershell")
+            StartInfo = new ProcessStartInfo(PowerShellCommand)
             {
                 WorkingDirectory = RepoRoot,
                 RedirectStandardError = true,

@@ -19,8 +19,22 @@ public sealed class CodeAnalyticsTools(ICodeAnalyticsCoordinator coordinator, IL
         return ExecuteAsync("code_analytics_impacted_tests_get", () => coordinator.GetImpactedTestsAsync(request, cancellationToken));
     }
 
+    [McpServerTool(Name = "code_analytics_snapshot_prepare", ReadOnly = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Builds or reuses a snapshot and returns its ID, inventory counts and health. Start here for scoped projects and large solutions, then query the dashboard, symbols or dependencies by snapshot ID.")]
+    public Task<McpToolEnvelope<CodeAnalyticsSnapshotSummary>> CodeAnalyticsSnapshotPrepareAsync(
+        CodeAnalyticsBuildSnapshotInput? request = null,
+        CancellationToken cancellationToken = default) {
+        return ExecuteAsync("code_analytics_snapshot_prepare", async () => {
+            var result = await coordinator.BuildSnapshotAsync(request ?? new CodeAnalyticsBuildSnapshotInput(), cancellationToken);
+            var facts = result.Snapshot.Facts;
+            return new CodeAnalyticsSnapshotSummary(
+                result.Snapshot.SnapshotId, result.FromCache, facts.Projects.Count, facts.Documents.Count,
+                facts.Types.Count, facts.Members.Count, result.Diagnostics.Count, result.HasBlockingErrors);
+        });
+    }
+
     [McpServerTool(Name = "code_analytics_snapshot_build", ReadOnly = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Builds or refreshes an architectural snapshot for a C# solution or project using the sibling CanDoItAll.CodeAnalysis libraries. For large solutions, scope by project, namespace, or project path unless the task is architecture-wide.")]
+    [Description("Returns the full architectural snapshot including all facts. Prefer code_analytics_snapshot_prepare when only an ID and health are needed. For large solutions, scope by project, namespace, or project path unless the task is architecture-wide.")]
     public Task<McpToolEnvelope<SnapshotBuildResponse>> CodeAnalyticsSnapshotBuildAsync(CodeAnalyticsBuildSnapshotInput? request = null, CancellationToken cancellationToken = default)
     {
         return ExecuteAsync("code_analytics_snapshot_build", () => coordinator.BuildSnapshotAsync(request ?? new CodeAnalyticsBuildSnapshotInput(), cancellationToken));
@@ -164,6 +178,9 @@ public sealed class CodeAnalyticsTools(ICodeAnalyticsCoordinator coordinator, IL
         {
             var data = await callback();
             return McpToolEnvelope<T>.Success(toolName, correlationId, data);
+        }
+        catch (OperationCanceledException ex) when (ex.CancellationToken.IsCancellationRequested) {
+            throw;
         }
         catch (ToolInvocationException ex)
         {

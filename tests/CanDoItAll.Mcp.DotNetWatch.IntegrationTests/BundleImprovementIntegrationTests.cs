@@ -10,8 +10,8 @@ namespace CanDoItAll.Mcp.DotNetWatch.IntegrationTests;
 public sealed class BundleImprovementIntegrationTests : IAsyncLifetime
 {
     private static string RepoRoot => ValidationHarness.RepoRoot;
-    private static string WebProjectDirectory => Path.Combine(RepoRoot, "src", "CanDoItAll.Web");
-    private static string DotNetWatchUnitTestProjectPath => Path.Combine(RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
+    private static string WebProjectDirectory => Path.Combine(RepoRoot, "src", "App", "CanDoItAll.Web");
+    private static string DotNetWatchUnitTestProjectPath => Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
 
     public Task InitializeAsync() => ValidationHarness.StopBackendIfPresentAsync();
 
@@ -159,7 +159,7 @@ public sealed class BundleImprovementIntegrationTests : IAsyncLifetime
     public async Task FailedOperation_EmitsFocusedGuidance_WhileOperationLogsRemainGuidanceFree()
     {
         await using var harness = await ValidationHarness.CreateAsync();
-        var brokenFilePath = Path.Combine(RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "BundleBrokenBuildFixture.cs");
+        var brokenFilePath = Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "BundleBrokenBuildFixture.cs");
 
         try
         {
@@ -198,16 +198,8 @@ public sealed class BundleImprovementIntegrationTests : IAsyncLifetime
             Assert.NotNull(statusGuidance);
             Assert.Equal("fix-current-failure", statusGuidance!.Mode);
 
-            var logs = await harness.CallToolAsync<ToolEnvelope<OperationLogsData>>(
-                "candoitall_operation_logs",
-                new Dictionary<string, object?>
-                {
-                    ["operationId"] = build.Data.OperationId
-                });
-
-            Assert.True(logs.Ok, logs.Error?.Message);
-            Assert.Null(logs.WorkflowGuidance);
-            Assert.Contains(logs.Data!.Entries, entry => entry.Text.Contains("error CS", StringComparison.OrdinalIgnoreCase));
+            var logs = await harness.ReadOperationLogsAsync(build.Data.OperationId);
+            Assert.Contains(logs, ValidationHarness.HasCompilerError);
         }
         finally
         {
@@ -222,6 +214,7 @@ public sealed class BundleImprovementIntegrationTests : IAsyncLifetime
     public async Task AtomicUpdate_Commits_EmitsEvents_AndRollbackRestoresPreviousRuntime()
     {
         await using var harness = await ValidationHarness.CreateAsync();
+        var defaultApp = await ValidationHarness.ReadDefaultAppOptionsAsync();
 
         var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>(
             "candoitall_app_start",
@@ -250,6 +243,8 @@ public sealed class BundleImprovementIntegrationTests : IAsyncLifetime
                 {
                     ["logicalAppId"] = start.Data.LogicalAppId,
                     ["configurationName"] = "Debug",
+                    ["arguments"] = defaultApp.Arguments,
+                    ["environmentOverlay"] = defaultApp.EnvironmentOverlay,
                     ["timeoutMs"] = 300000,
                     ["keepPreviousRuntimeWarm"] = true,
                     ["allowRollback"] = true,

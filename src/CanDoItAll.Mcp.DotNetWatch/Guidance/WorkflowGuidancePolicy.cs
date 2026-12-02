@@ -25,7 +25,7 @@ public sealed class WorkflowGuidancePolicy(RuntimeConfiguration configuration)
             return Budget("build-then-check", "finish-current-op", "operation_status then targeted-check", "avoid-parallel-edits", "OperationRunning");
         }
 
-        return Budget("watch-small-step", "start-default-watch", "wait RevisionConfirmed then browser-check", "stay-nearby", "NoActiveApp");
+        return Budget("choose-target", "watch the smallest feature sandbox", "check full host after a targeted build", "use explicit projectPath", "NoActiveApp");
     }
 
     public McpWorkflowGuidance? ForApp(AppStatusData status)
@@ -33,6 +33,12 @@ public sealed class WorkflowGuidancePolicy(RuntimeConfiguration configuration)
         if (!configuration.WorkflowGuidanceEnabled)
         {
             return null;
+        }
+
+        if (status.Watch?.State is WatchProcessingState.RestartRequired or WatchProcessingState.BuildFailed or WatchProcessingState.RuntimeFaulted ||
+            status.State is AppLifecycleState.Failed or AppLifecycleState.ExitedUnexpectedly)
+        {
+            return Budget("fix-current-failure", "diagnose-current-runtime", "retest before wider edits", "avoid-broad-edits", "RuntimeFailure");
         }
 
         if (status.RollbackAvailable)
@@ -48,12 +54,6 @@ public sealed class WorkflowGuidancePolicy(RuntimeConfiguration configuration)
         if (status.LaneKind == RuntimeLaneKind.SourceWatch && status.Watch?.PendingChange == true)
         {
             return Budget("watch-validate-now", "wait RevisionConfirmed", "browser-check changed surface", "avoid-broad-edits", "WatchPending");
-        }
-
-        if (status.Watch?.State is WatchProcessingState.RestartRequired or WatchProcessingState.BuildFailed or WatchProcessingState.RuntimeFaulted ||
-            status.State is AppLifecycleState.Failed or AppLifecycleState.ExitedUnexpectedly)
-        {
-            return Budget("fix-current-failure", "diagnose-current-runtime", "retest before wider edits", "avoid-broad-edits", "RuntimeFailure");
         }
 
         if (status.LaneKind is RuntimeLaneKind.PublishedCandidate or RuntimeLaneKind.PublishedActive)

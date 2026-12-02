@@ -14,6 +14,17 @@ namespace CanDoItAll.Mcp.DotNetWatch.Tests;
 public sealed class BundleImprovementTests
 {
     [Fact]
+    public void Failed_reload_takes_precedence_over_healthy_process() {
+        using var workspace = CreateWorkspace();
+        var configuration = new RuntimeConfiguration(Options.Create(CreateOptions(workspace.RootPath)));
+        var policy = new WorkflowGuidancePolicy(configuration);
+        var healthy = CreateHealthyWatchStatus();
+        var failed = healthy with { Watch = healthy.Watch! with { State = WatchProcessingState.BuildFailed } };
+
+        Assert.Equal("RuntimeFailure", policy.ForApp(failed)?.ReasonCode);
+    }
+
+    [Fact]
     public void WorkflowGuidancePolicy_Emits_HealthyWatchGuidance_WithinBudget()
     {
         using var workspace = CreateWorkspace();

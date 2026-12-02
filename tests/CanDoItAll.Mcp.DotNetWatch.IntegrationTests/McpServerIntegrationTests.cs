@@ -10,9 +10,9 @@ namespace CanDoItAll.Mcp.DotNetWatch.IntegrationTests;
 
 public sealed class McpServerIntegrationTests : IAsyncLifetime
 {
-    private static string SharedKernelProjectPath => Path.Combine(McpServerHarness.RepoRoot, "src", "CanDoItAll.SharedKernel", "CanDoItAll.SharedKernel.csproj");
+    private static string SharedKernelProjectPath => Path.Combine(McpServerHarness.RepoRoot, "src", "Foundation", "CanDoItAll.SharedKernel", "CanDoItAll.SharedKernel.csproj");
 
-    private static string McpUnitTestProjectPath => Path.Combine(McpServerHarness.RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
+    private static string McpUnitTestProjectPath => Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
 
     private static string RegistryPath => Path.Combine(McpServerHarness.RepoRoot, ".mcp-state", "process-registry.json");
 
@@ -30,9 +30,9 @@ public sealed class McpServerIntegrationTests : IAsyncLifetime
         Assert.True(envelope.Ok, envelope.Error?.Message);
         Assert.NotNull(envelope.Data);
         Assert.Equal(McpServerHarness.RepoRoot, envelope.Data!.WorkspaceRoot.AbsolutePath);
-        Assert.Equal(Path.Combine(McpServerHarness.RepoRoot, "src", "CanDoItAll.Web", "CanDoItAll.Web.csproj"), envelope.Data.DefaultApp.ProjectPath);
-        Assert.Contains(envelope.Data.TestProjects, project => string.Equals(project.AbsolutePath, Path.Combine(McpServerHarness.RepoRoot, "tests", "CanDoItAll.Tests.Unit", "CanDoItAll.Tests.Unit.csproj"), StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(envelope.Data.TestProjects, project => string.Equals(project.AbsolutePath, Path.Combine(McpServerHarness.RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests.csproj"), StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(Path.Combine(McpServerHarness.RepoRoot, "src", "App", "CanDoItAll.Web", "CanDoItAll.Web.csproj"), envelope.Data.DefaultApp.ProjectPath);
+        Assert.Contains(envelope.Data.TestProjects, project => string.Equals(project.AbsolutePath, Path.Combine(McpServerHarness.RepoRoot, "tests", "Unit", "CanDoItAll.Tests.Unit", "CanDoItAll.Tests.Unit.csproj"), StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(envelope.Data.TestProjects, project => string.Equals(project.AbsolutePath, Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests.csproj"), StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -474,7 +474,7 @@ public sealed class McpServerIntegrationTests : IAsyncLifetime
 
         var originalSessionId = start.Data!.SessionId;
         string? resumedSessionId = null;
-        var integrationProjectPath = Path.Combine(McpServerHarness.RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests.csproj");
+        var integrationProjectPath = Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests", "CanDoItAll.Mcp.DotNetWatch.IntegrationTests.csproj");
 
         try
         {
@@ -552,16 +552,20 @@ public sealed class McpServerIntegrationTests : IAsyncLifetime
         await using var harness = await McpServerHarness.CreateAsync();
 
         var outsidePath = Path.Combine(Path.GetTempPath(), $"outside-{Guid.NewGuid():N}.csproj");
-        var result = await harness.CallToolAsync<ToolEnvelope<AppStartData>>(
-            "candoitall_app_start",
-            new Dictionary<string, object?>
-            {
-                ["projectPath"] = outsidePath
-            });
+        await File.WriteAllTextAsync(outsidePath, "<Project />");
+        try {
+            var result = await harness.CallToolAsync<ToolEnvelope<AppStartData>>(
+                "candoitall_app_start",
+                new Dictionary<string, object?> {
+                    ["projectPath"] = outsidePath
+                });
 
-        Assert.False(result.Ok);
-        Assert.NotNull(result.Error);
-        Assert.Equal("PathOutsideWorkspace", result.Error!.Code);
+            Assert.False(result.Ok);
+            Assert.NotNull(result.Error);
+            Assert.Equal("SecurityViolation", result.Error!.Code);
+        } finally {
+            File.Delete(outsidePath);
+        }
     }
 
     [Fact]
@@ -587,7 +591,7 @@ public sealed class McpServerIntegrationTests : IAsyncLifetime
                 new ManagedProcessRecord(
                     process.Id,
                     process.StartTime.ToUniversalTime(),
-                    "powershell",
+                    ValidationHarness.PowerShellCommand,
                     ["-NoProfile", "-NonInteractive", "-Command", $"Start-Sleep -Seconds 300 # {string.Join(' ', ownershipMarkers)}", .. ownershipMarkers],
                     McpServerHarness.RepoRoot,
                     McpServerHarness.RepoRoot,
@@ -644,7 +648,7 @@ public sealed class McpServerIntegrationTests : IAsyncLifetime
     {
         var process = new Process
         {
-            StartInfo = new ProcessStartInfo("powershell")
+            StartInfo = new ProcessStartInfo(ValidationHarness.PowerShellCommand)
             {
                 Arguments = string.IsNullOrWhiteSpace(arguments) ? "-NoProfile -NonInteractive -Command \"Start-Sleep -Seconds 300\"" : arguments,
                 UseShellExecute = false,

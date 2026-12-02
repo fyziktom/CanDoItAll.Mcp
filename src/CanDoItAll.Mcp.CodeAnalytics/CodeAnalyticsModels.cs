@@ -251,3 +251,13 @@ public sealed class CodeAnalyticsChangedLineRangeInput
 public sealed record CodeAnalyticsImpactedTestsResult(
     TestImpactResponse Analysis,
     IReadOnlyList<string> IgnoredContextOnlyPaths);
+
+public sealed record CodeAnalyticsSnapshotSummary(
+    string SnapshotId,
+    bool FromCache,
+    int ProjectCount,
+    int DocumentCount,
+    int TypeCount,
+    int MemberCount,
+    int DiagnosticCount,
+    bool HasBlockingErrors);

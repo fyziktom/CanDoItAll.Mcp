@@ -47,8 +47,10 @@ function Test-RequiredRepositoryFiles {
     }
 
     $licenseText = Get-Content -LiteralPath (Join-Path $repositoryRoot "LICENSE") -Raw
-    if (-not $licenseText.Contains("https://aicandoitall.com")) {
-        throw "LICENSE does not contain the required CanDoItAll website link."
+    if (-not $licenseText.StartsWith('MIT License') -or
+        -not $licenseText.Contains('Permission is hereby granted, free of charge') -or
+        -not $licenseText.Contains('THE SOFTWARE IS PROVIDED "AS IS"')) {
+        throw 'LICENSE must contain the family MIT permission grant and warranty disclaimer.'
     }
 
     Get-Content -LiteralPath (Join-Path $repositoryRoot "global.json") -Raw |

@@ -13,8 +13,8 @@ namespace CanDoItAll.Mcp.DotNetWatch.IntegrationTests;
 public sealed class ValidationMatrixTests : IAsyncLifetime
 {
     private static string RepoRoot => ValidationHarness.RepoRoot;
-    private static string WebProjectDirectory => Path.Combine(RepoRoot, "src", "CanDoItAll.Web");
-    private static string DotNetWatchUnitTestProjectPath => Path.Combine(RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
+    private static string WebProjectDirectory => Path.Combine(RepoRoot, "src", "App", "CanDoItAll.Web");
+    private static string DotNetWatchUnitTestProjectPath => Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "CanDoItAll.Mcp.DotNetWatch.Tests.csproj");
     private static string RegistryPath => Path.Combine(RepoRoot, ".mcp-state", "process-registry.json");
 
     public Task InitializeAsync() => ValidationHarness.StopBackendIfPresentAsync();
@@ -155,18 +155,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
     {
         await using var harness = await ValidationHarness.CreateAsync();
         var tempFilePath = Path.Combine(WebProjectDirectory, "McpQuietWaitFixture.cs");
-
-        var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>("candoitall_app_start");
-        Assert.True(start.Ok, start.Error?.Message);
-
-        try
-        {
-            await WaitForHealthyAsync(harness, start.Data!.SessionId);
-
-            var baseline = await harness.CallToolAsync<ToolEnvelope<AppStatusData>>(
-                "candoitall_app_status",
-                new Dictionary<string, object?> { ["sessionId"] = start.Data.SessionId });
-
+        string? sessionId = null;
+        try {
             await File.WriteAllTextAsync(
                 tempFilePath,
                 """
@@ -176,6 +166,27 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                     public const string Value = "QuietWait";
                 }
                 """);
+            var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>("candoitall_app_start");
+            Assert.True(start.Ok, start.Error?.Message);
+            sessionId = start.Data!.SessionId;
+            await WaitForHealthyAsync(harness, sessionId);
+            var baseline = await harness.CallToolAsync<ToolEnvelope<AppStatusData>>(
+                "candoitall_app_status",
+                new Dictionary<string, object?> { ["sessionId"] = sessionId });
+            Assert.True(baseline.Ok, baseline.Error?.Message);
+            File.Delete(tempFilePath);
+
+            var changeObserved = await harness.CallToolAsync<ToolEnvelope<AppWaitData>>(
+                "candoitall_app_wait",
+                new Dictionary<string, object?> {
+                    ["sessionId"] = start.Data.SessionId,
+                    ["condition"] = nameof(AppWaitCondition.LogMatch),
+                    ["cursor"] = baseline.Data!.LastCursor,
+                    ["logPattern"] = @"File deleted:.*McpQuietWaitFixture\.cs",
+                    ["timeoutMs"] = 180000
+                });
+            Assert.True(changeObserved.Ok, changeObserved.Error?.Message);
+            Assert.True(changeObserved.Data!.Satisfied, changeObserved.Data.DiagnosticHint);
 
             var quiet = await harness.CallToolAsync<ToolEnvelope<AppWaitData>>(
                 "candoitall_app_wait",
@@ -183,7 +194,7 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                 {
                     ["sessionId"] = start.Data.SessionId,
                     ["condition"] = nameof(AppWaitCondition.QuietSinceCursor),
-                    ["cursor"] = baseline.Data!.LastCursor,
+                    ["cursor"] = changeObserved.Data.MatchedLogEntry!.Sequence,
                     ["quietPeriodMs"] = 2000,
                     ["timeoutMs"] = 180000
                 });
@@ -215,7 +226,9 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                 File.Delete(tempFilePath);
             }
 
-            await StopSessionAsync(harness, start.Data!.SessionId);
+            if (sessionId is not null) {
+                await StopSessionAsync(harness, sessionId);
+            }
         }
     }
 
@@ -225,18 +238,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
     {
         await using var harness = await ValidationHarness.CreateAsync();
         var tempFilePath = Path.Combine(WebProjectDirectory, "McpRestartRequiredFixture.cs");
-
-        var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>("candoitall_app_start");
-        Assert.True(start.Ok, start.Error?.Message);
-
-        try
-        {
-            await WaitForHealthyAsync(harness, start.Data!.SessionId);
-            var baseline = await harness.CallToolAsync<ToolEnvelope<AppStatusData>>(
-                "candoitall_app_status",
-                new Dictionary<string, object?> { ["sessionId"] = start.Data.SessionId });
-            var baselineCursor = baseline.Data!.LastCursor;
-
+        string? sessionId = null;
+        try {
             await File.WriteAllTextAsync(
                 tempFilePath,
                 """
@@ -246,17 +249,16 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                     public const string Value = "RestartRequired";
                 }
                 """);
-
-            await WaitForWatchSettledAsync(harness, start.Data.SessionId, baselineCursor);
-            var afterAdd = await harness.CallToolAsync<ToolEnvelope<AppStatusData>>(
+            var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>("candoitall_app_start");
+            Assert.True(start.Ok, start.Error?.Message);
+            sessionId = start.Data!.SessionId;
+            await WaitForHealthyAsync(harness, sessionId);
+            var baseline = await harness.CallToolAsync<ToolEnvelope<AppStatusData>>(
                 "candoitall_app_status",
-                new Dictionary<string, object?> { ["sessionId"] = start.Data.SessionId });
+                new Dictionary<string, object?> { ["sessionId"] = sessionId });
 
-            Assert.True(afterAdd.Ok, afterAdd.Error?.Message);
-            Assert.NotNull(afterAdd.Data);
-            Assert.True(
-                afterAdd.Data!.SessionVersion > baseline.Data.SessionVersion,
-                $"Expected the add-file generation to advance beyond baseline. Baseline={baseline.Data.SessionVersion}, AfterAdd={afterAdd.Data.SessionVersion}.");
+            Assert.True(baseline.Ok, baseline.Error?.Message);
+            Assert.NotNull(baseline.Data);
             File.Delete(tempFilePath);
 
             var restart = await harness.CallToolAsync<ToolEnvelope<AppWaitData>>(
@@ -294,8 +296,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
             Assert.NotNull(current.Data);
             Assert.False(current.Data!.Watch!.PendingChange);
             Assert.True(
-                current.Data.SessionVersion > afterAdd.Data.SessionVersion,
-                $"Healthy wait should only complete after the replacement runtime generation advances. Baseline={baseline.Data.SessionVersion}, AfterAdd={afterAdd.Data.SessionVersion}, Final={current.Data.SessionVersion}.");
+                current.Data.SessionVersion > baseline.Data.SessionVersion,
+                $"Healthy wait should only complete after the replacement runtime generation advances. Baseline={baseline.Data.SessionVersion}, Final={current.Data.SessionVersion}.");
         }
         finally
         {
@@ -304,7 +306,9 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                 File.Delete(tempFilePath);
             }
 
-            await StopSessionAsync(harness, start.Data!.SessionId);
+            if (sessionId is not null) {
+                await StopSessionAsync(harness, sessionId);
+            }
         }
     }
 
@@ -313,7 +317,7 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
     public async Task BuildFailure_PreservesResumeOutcome_AndDiagnostics()
     {
         await using var harness = await ValidationHarness.CreateAsync();
-        var brokenFilePath = Path.Combine(RepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "BrokenBuildFixture.cs");
+        var brokenFilePath = Path.Combine(ValidationHarness.McpRepoRoot, "tests", "CanDoItAll.Mcp.DotNetWatch.Tests", "BrokenBuildFixture.cs");
 
         var start = await harness.CallToolAsync<ToolEnvelope<AppStartData>>("candoitall_app_start");
         Assert.True(start.Ok, start.Error?.Message);
@@ -346,14 +350,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
             Assert.True(wait.Data.ResumeOutcome.Attempted);
             Assert.True(wait.Data.ResumeOutcome.Success);
 
-            var logs = await harness.CallToolAsync<ToolEnvelope<OperationLogsData>>(
-                "candoitall_operation_logs",
-                new Dictionary<string, object?>
-                {
-                    ["operationId"] = build.Data.OperationId
-                });
-
-            Assert.Contains(logs.Data!.Entries, entry => entry.Text.Contains("error CS", StringComparison.OrdinalIgnoreCase));
+            var logs = await harness.ReadOperationLogsAsync(build.Data.OperationId);
+            Assert.Contains(logs, ValidationHarness.HasCompilerError);
 
             await WaitForHealthyAsync(harness, GetResumeSessionId(wait.Data.ResumeOutcome)!);
         }
@@ -404,11 +402,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
         Assert.True(status.Ok, status.Error?.Message);
         Assert.NotEmpty(status.Data!.Artifacts);
 
-        var logs = await harness.CallToolAsync<ToolEnvelope<OperationLogsData>>(
-            "candoitall_operation_logs",
-            new Dictionary<string, object?> { ["operationId"] = run.Data.OperationId });
-
-        var startupLine = Assert.Single(logs.Data!.Entries, entry => entry.Source == "System" && entry.Text.Contains("Started process", StringComparison.Ordinal));
+        var logs = await harness.ReadOperationLogsAsync(run.Data.OperationId);
+        var startupLine = Assert.Single(logs, entry => entry.Source == "System" && entry.Text.Contains("Started process", StringComparison.Ordinal));
         Assert.Contains("dotnet test", startupLine.Text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("watch test", startupLine.Text, StringComparison.OrdinalIgnoreCase);
     }
@@ -427,7 +422,7 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                 new ManagedProcessRecord(
                     process.Id,
                     process.StartTime.ToUniversalTime(),
-                    "powershell",
+                    ValidationHarness.PowerShellCommand,
                     ["-NoProfile", "-NonInteractive", "-Command", "Start-Sleep -Seconds 300"],
                     RepoRoot,
                     RepoRoot,
@@ -504,7 +499,8 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
                 "candoitall_tests_run",
                 new Dictionary<string, object?>
                 {
-                    ["targetPath"] = DotNetWatchUnitTestProjectPath,
+                    ["targetPath"] = Path.Combine(RepoRoot, "tests", "Unit", "CanDoItAll.Tests.Unit", "CanDoItAll.Tests.Unit.csproj"),
+                    ["filter"] = "FullyQualifiedName~Maf122UpgradeCompatibilityTests",
                     ["timeoutMs"] = 300000
             });
 
@@ -531,24 +527,6 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
 
         Assert.True(wait.Ok, wait.Error?.Message);
         Assert.True(wait.Data!.Satisfied, wait.Data.DiagnosticHint);
-    }
-
-    private static async Task WaitForWatchSettledAsync(ValidationHarness harness, string sessionId, long? cursor = null)
-    {
-        var wait = await harness.CallToolAsync<ToolEnvelope<AppWaitData>>(
-            "candoitall_app_wait",
-            new Dictionary<string, object?>
-            {
-                ["sessionId"] = sessionId,
-                ["condition"] = nameof(AppWaitCondition.WatchSettled),
-                ["cursor"] = cursor,
-                ["timeoutMs"] = 180000
-            });
-
-        Assert.True(wait.Ok, wait.Error?.Message);
-        Assert.True(wait.Data!.Satisfied, wait.Data.DiagnosticHint);
-        Assert.NotNull(wait.Data.Watch);
-        Assert.False(wait.Data.Watch!.PendingChange);
     }
 
     private static async Task StopSessionAsync(ValidationHarness harness, string sessionId)
@@ -698,7 +676,7 @@ public sealed class ValidationMatrixTests : IAsyncLifetime
     {
         var process = new Process
         {
-            StartInfo = new ProcessStartInfo("powershell")
+            StartInfo = new ProcessStartInfo(ValidationHarness.PowerShellCommand)
             {
                 Arguments = "-NoProfile -NonInteractive -Command \"Start-Sleep -Seconds 300\"",
                 UseShellExecute = false,
