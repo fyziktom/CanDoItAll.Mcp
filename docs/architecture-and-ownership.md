@@ -63,9 +63,9 @@ solution entries.
 ### Components catalog
 
 The Components MCP uses the sibling Components checkout by default so its reflected
-contracts match the sandbox catalog. CI pins the reviewed commit. To build the server
-against its released package references, restore and build the server project with
-`-p:UseLocalCanDoItAllLibraries=false` in both commands. [Catalog build modes](../src/CanDoItAll.Mcp.Components/README.md)
+contracts match the sandbox catalog. CI pins the reviewed commit. NuGet.org distributes the product libraries. The
+sandbox catalog is a non-packable source project, so a public-feed-only restore
+cannot supply the full MCP catalog. [Catalog dependencies](../src/CanDoItAll.Mcp.Components/README.md)
 
 ### Companion Tool Paths
 

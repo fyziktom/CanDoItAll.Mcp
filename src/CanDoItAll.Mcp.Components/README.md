@@ -42,9 +42,17 @@ Direct package references are maintained in
 
 This project is an adapter for agent-facing tooling. It must stay thin over canonical app/module services and should not become a second implementation of product behavior.
 
-Public component types, parameters, enum values, and defaults are reflected from the assemblies referenced by this project. Package mode remains pinned to the published library version. The default build uses the sibling Components checkout. Set `-p:UseLocalCanDoItAllLibraries=false` for released package mode. `CanDoItAllComponentsRoot` can override the sibling location. This mode references the sandbox catalog library without starting or referencing its executable host.
+The server reflects types, parameters, enum values and defaults from the referenced
+assemblies. The standard build uses the sibling Components checkout and its sandbox
+catalog library. Set `CanDoItAllComponentsRoot` to use a different checkout of the
+same reviewed revision. Building the MCP does not start the sandbox application.
 
-The `ui-refactoring-v2` contract and its focused tests require source mode until matching packages are published. Do not infer a new API from the repository's package version alone or reuse an `obj/project.assets.json` restored in a different mode. Rebuild and restart the MCP after changing the referenced library contract; source-derived usage examples alone do not prove that the running server reflects it.
+`UseLocalCanDoItAllLibraries=false` is a compatibility option for private feeds that
+supply the configured package versions, including `CanDoItAll.Components.Sandbox`.
+The sandbox and current catalog are non-packable upstream. NuGet.org contains no
+Sandbox package, so use the pinned source build for a clean checkout and the current UI
+contracts. Restore again when changing modes and reconnect the client after installing
+a new server binary.
 
 ```powershell
 dotnet build src/CanDoItAll.Mcp.Components/CanDoItAll.Mcp.Components.csproj --configuration Release -p:UseLocalCanDoItAllLibraries=true /m:1
