@@ -20,35 +20,22 @@ sibling layout.
 | DotNetWatch shadow host | Main repo | `..\CanDoItAll\.artifacts\mcp-server-shadow` |
 | Repository-owned skills | Main repo | `..\CanDoItAll\codex\skills` |
 
-## Resetup Contract
+## Installation and client configuration
 
-`Reinstall-CanDoItAllMcps.ps1` accepts both roots:
+Configure Codex and Claude Code with user-scoped stdio registrations when the same
+installation serves multiple projects. Use an absolute executable and settings path,
+and set the working directory expected by the settings. The actual `--settings`
+argument in the client registration identifies the active file. A server configured
+with remote targets requires explicit local target settings.
 
-- `-RepoRoot` points at the main CanDoItAll workspace.
-- `-McpRepoRoot` points at this MCP repository.
+The [CodeAnalytics installer](build-test-and-resetup.md#codeanalytics-mcp-installation)
+builds from the MCP checkout, validates a staged executable and keeps the previous
+install when it switches `current`. DotNetWatch uses a separate shadow host managed
+by its wrapper. After replacing a stdio executable, reconnect the client and invoke a
+tool to verify the new process.
 
-The script must build MCP projects from `-McpRepoRoot`, but it must continue to read
-settings and sync skills from `-RepoRoot`. This boundary is why moving installed paths or
-companion tool folders requires a coordinated change.
+## Secrets and local settings
 
-## Secrets And Local Settings
-
-Settings may contain workspace paths, SSH targets, secret references, or other
-machine-specific values. Keep them in their owning main workspace and do not copy them
-into this repository. `.gitignore` excludes `*.local.json`, `.env*` other than
-`.env.example`, `.secrets`, and MCP runtime state.
-
-Do not include credentials, host details, or sensitive protocol logs in issues, test
-fixtures, screenshots, or committed evidence.
-
-## Artifact Cleanup
-
-Resetup removes historical MCP install artifacts before publishing fresh outputs:
-
-- `.artifacts\mcp-installs`
-- `.artifacts\mcp-server-shadow`
-
-Generated history folders under `.artifacts` are not source of truth and can be removed
-by their owning resetup workflow. Source changes in this repository must not directly
-delete sibling artifacts unless that action is explicitly requested and the exact target
-has been validated.
+Keep workspace paths, credentials, SSH targets and machine-specific settings in their
+owning workspace. Generated binaries, runtime state and private protocol logs belong
+outside source control.

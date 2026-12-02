@@ -14,9 +14,8 @@ through a public issue.
 ## Development Setup
 
 1. Install the .NET SDK feature band pinned by `global.json`.
-2. Place `CanDoItAll`, `CanDoItAll.CodeAnalysis`, and this repository beside one another.
-3. Build the current CanDoItAll component packages into
-   `CanDoItAll\ExternalPackages`.
+2. Place `CanDoItAll`, `CanDoItAll.CodeAnalysis` and `CanDoItAll.Components` beside this repository.
+3. Use the sibling revisions pinned in the [CI workflow](.github/workflows/ci.yml).
 4. Run commands from this repository root.
 
 The sibling requirements are current adoption constraints, not permission to edit those
@@ -31,7 +30,7 @@ Run the stable repository gate:
 & .\tools\validation\Test-Repository.ps1
 ```
 
-The command restores and builds the solution, then runs the four stable test projects.
+The command restores and builds the solution, then runs the five stable test projects.
 It writes normal .NET build output under `bin` and `obj`. Add
 `-IncludeIntegrationTests` only when the local `CanDoItAll` runtime prerequisites are
 available.

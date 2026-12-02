@@ -60,13 +60,12 @@ packages, replace the sibling project references with package references, and va
 the packed dependency graph before removing the sibling prerequisite and external
 solution entries.
 
-### Components Local Package Feed
+### Components catalog
 
-The default Components MCP builds against the reviewed Components source revision used by CI. Released package mode uses nuget.org.
-
-Exit condition: publish the required Components packages to an approved stable feed or
-add a separately owned, reproducible package-production contract; then remove the sibling
-feed prerequisite.
+The Components MCP uses the sibling Components checkout by default so its reflected
+contracts match the sandbox catalog. CI pins the reviewed commit. To build the server
+against its released package references, restore and build the server project with
+`-p:UseLocalCanDoItAllLibraries=false` in both commands. [Catalog build modes](../src/CanDoItAll.Mcp.Components/README.md)
 
 ### Companion Tool Paths
 
@@ -78,11 +77,8 @@ Exit condition: migrate the tool folders and every installer/settings reference 
 coordinated multi-repository change. Until then, the stable install contract takes
 precedence over a repository-only move.
 
-### Repository-Local CI
+### Repository CI
 
-The repository has no CI workflow or CI badge while a clean build depends on the two
-sibling contracts above. The repository-owned validation script is the local gate.
-
-Exit condition: make dependency acquisition reproducible in an isolated checkout or
-define a reviewed multi-repository CI checkout contract, then add the workflow and its
-badge together.
+The [Windows workflow](../.github/workflows/ci.yml) checks out the engine, Components
+and main workspace at explicit commits and runs `Test-Repository.ps1`. Review a new
+sibling commit together with the MCP changes that consume its contracts.

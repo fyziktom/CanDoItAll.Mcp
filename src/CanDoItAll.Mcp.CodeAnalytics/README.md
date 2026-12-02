@@ -4,6 +4,13 @@
 
 MCP adapter for source, solution, symbol, and code-analysis inspection over the local CanDoItAll workspace.
 
+For a large solution, request `code_analytics_snapshot_prepare` with the scoped project,
+inspect its counts and diagnostics, then query by snapshot ID. `code_analytics_snapshot_build`
+returns the full snapshot when a client needs all facts.
+
+The snapshot cache uses the engine assembly's informational version by default.
+Set `Analysis.GeneratorVersion` only when intentionally supplying a separate cache identity.
+
 The `code_analytics_impacted_tests_get` operation accepts actual changed diff seeds and
 separate test workspace paths. Files that were only inspected are context, not impact
 seeds. Behavior-preserving containment is an explicit caller assertion and is reported

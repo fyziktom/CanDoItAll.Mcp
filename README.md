@@ -1,5 +1,6 @@
 # CanDoItAll.Mcp
 
+[![CI](https://github.com/fyziktom/CanDoItAll.Mcp/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/fyziktom/CanDoItAll.Mcp/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -33,7 +34,7 @@ boundaries and current standards-adoption exceptions.
 | `src/CanDoItAll.Mcp.Core` | Shared MCP hosting, contracts, logging, identity, and concurrency primitives. |
 | `src/CanDoItAll.Mcp.LocalRuntime` | Local process and registry helpers for runtime-oriented MCPs. |
 | `src/CanDoItAll.Mcp.DotNetWatch` | App lifecycle, build, test, logs, browser-session, and health tooling. |
-| `src/CanDoItAll.Mcp.Components` | Component catalog and composition guidance backed by packaged Components libraries. |
+| `src/CanDoItAll.Mcp.Components` | Component catalog and composition guidance backed by the reviewed Components libraries. |
 | `src/CanDoItAll.Mcp.CodeAnalytics` | Code-analysis MCP backed by the sibling CodeAnalytics libraries. |
 | `src/CanDoItAll.Mcp.Mermaid` | Mermaid syntax and authoring-guidance MCP. |
 | `src/CanDoItAll.Mcp.SshOps` | Controlled SSH operations MCP. |
@@ -43,7 +44,7 @@ boundaries and current standards-adoption exceptions.
 
 ## Requirements
 
-- The .NET 10 SDK feature band pinned by `global.json`.
+- The .NET 10 SDK selected by [global.json](global.json).
 - Sibling checkouts of `CanDoItAll` and `CanDoItAll.CodeAnalysis`.
 - A sibling `CanDoItAll.Components` checkout for the current component catalog.
 - Windows for the tray application and the machine-level resetup workflow.
@@ -60,7 +61,7 @@ Run the complete stable validation gate from this repository root:
 ```
 
 The script restores and builds the solution in `Release`, verifies required repository
-files and local Markdown links, and runs the Components, DotNetWatch, Mermaid, and SshOps
+files and local Markdown links, and runs the CodeAnalytics, Components, DotNetWatch, Mermaid, and SshOps
 stable test projects. It writes normal .NET output under ignored `bin` and `obj`
 directories.
 
@@ -96,9 +97,9 @@ This repository does not currently produce public NuGet packages; packing is dis
 default in `Directory.Build.props`. MCP binaries are published locally by the main
 repository's resetup workflow.
 
-There is not yet a repository-local CI workflow because a clean build still requires the
-two documented sibling workspaces. The local validation script is the current gate until
-those dependencies have reproducible package or coordinated checkout contracts.
+The [CI workflow](.github/workflows/ci.yml) runs the stable gate on Windows for `main` and
+`development`. It checks out the three sibling repositories at explicit commits. Use
+those revisions to reproduce a CI build locally.
 
 ## Documentation
 

@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll.CodeAnalysis
-          ref: 5f39f71d692ea3c6fbc5827d45d6f97185e5f48b
+          ref: 1cb69311aa1480830143a0b174fc9263ff3c645e
           path: CanDoItAll.CodeAnalysis
       - uses: actions/checkout@v6
         with:

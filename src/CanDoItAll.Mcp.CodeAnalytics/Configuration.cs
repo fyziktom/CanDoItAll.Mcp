@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using CanDoItAll.CodeAnalytics.Abstractions.Options;
 using Microsoft.Extensions.Options;
 
 namespace CanDoItAll.Mcp.CodeAnalytics;
@@ -30,7 +31,7 @@ public sealed class AnalysisOptions
     public string OutputRootPath { get; set; } = Path.Combine(".artifacts", "code-analytics");
 
     [Required]
-    public string GeneratorVersion { get; set; } = "0.1.0";
+    public string GeneratorVersion { get; set; } = CodeAnalyticsApplicationOptions.DefaultGeneratorVersion;
 
     [Range(1, 200)]
     public int MaxRecentSnapshots { get; set; } = 20;
