@@ -2,9 +2,10 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>CanDoItAll.Mcp.Components</AssemblyName>
     <RootNamespace>CanDoItAll.Mcp.Components</RootNamespace>
+    <CanDoItAllComponentsPackageVersion Condition="'$(CanDoItAllComponentsPackageVersion)' == ''">0.4.0</CanDoItAllComponentsPackageVersion>
     <UseLocalCanDoItAllLibraries Condition="'$(UseLocalCanDoItAllLibraries)' == ''">true</UseLocalCanDoItAllLibraries>
     <CanDoItAllComponentsRoot Condition="'$(CanDoItAllComponentsRoot)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', 'CanDoItAll.Components'))</CanDoItAllComponentsRoot>
     <CanDoItAllComponentsRoot>$([MSBuild]::NormalizeDirectory('$(CanDoItAllComponentsRoot)'))</CanDoItAllComponentsRoot>
@@ -12,17 +13,17 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="ModelContextProtocol" Version="1.4.1" />
+    <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseLocalCanDoItAllLibraries)' != 'true'">
-    <PackageReference Include="CanDoItAll.Components.BaseLib" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.CanvasLib" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.Charts" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.Common" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.Mermaid" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.OverlayLib" Version="0.1.18" />
-    <PackageReference Include="CanDoItAll.Components.QRCode" Version="0.1.18" />
+    <PackageReference Include="CanDoItAll.Components.BaseLib" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.CanvasLib" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.Charts" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.Common" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.Mermaid" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.OverlayLib" Version="$(CanDoItAllComponentsPackageVersion)" />
+    <PackageReference Include="CanDoItAll.Components.QRCode" Version="$(CanDoItAllComponentsPackageVersion)" />
     <PackageReference Include="CanDoItAll.Components.Sandbox" Version="0.1.18" />
   </ItemGroup>
 

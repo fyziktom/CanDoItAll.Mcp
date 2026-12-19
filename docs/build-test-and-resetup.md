@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- The .NET 10 SDK feature band pinned by `global.json`.
+- The .NET 11 SDK feature band pinned by `global.json`.
 - A sibling `CanDoItAll` checkout for resetup and
   integration tests.
 - A sibling `CanDoItAll.CodeAnalysis` checkout for the CodeAnalytics MCP project

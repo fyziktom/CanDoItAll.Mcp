@@ -25,7 +25,7 @@ public sealed class CodeAnalyticsMcpProtocolTests
             "CanDoItAll.Mcp.CodeAnalytics",
             "bin",
             configuration,
-            "net10.0",
+            "net11.0",
             "CanDoItAll.Mcp.CodeAnalytics.dll");
         var toolsOutput = await RunToolHarnessAsync(
             mcpRepositoryRoot,
@@ -99,7 +99,7 @@ public sealed class CodeAnalyticsMcpProtocolTests
             "CanDoItAll.Mcp.ToolHarness",
             "bin",
             configuration,
-            "net10.0",
+            "net11.0",
             "CanDoItAll.Mcp.ToolHarness.dll");
         var startInfo = new ProcessStartInfo("dotnet")
         {
@@ -206,7 +206,7 @@ public sealed class CodeAnalyticsMcpProtocolTests
                 """
                 <Project Sdk="Microsoft.NET.Sdk">
                   <PropertyGroup>
-                    <TargetFramework>net10.0</TargetFramework>
+                    <TargetFramework>net11.0</TargetFramework>
                     <ImplicitUsings>enable</ImplicitUsings>
                     <Nullable>enable</Nullable>
                   </PropertyGroup>
@@ -242,7 +242,7 @@ public sealed class CodeAnalyticsMcpProtocolTests
                 """
                 <Project Sdk="Microsoft.NET.Sdk">
                   <PropertyGroup>
-                    <TargetFramework>net10.0</TargetFramework>
+                    <TargetFramework>net11.0</TargetFramework>
                     <ImplicitUsings>enable</ImplicitUsings>
                     <Nullable>enable</Nullable>
                   </PropertyGroup>

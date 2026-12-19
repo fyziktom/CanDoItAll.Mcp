@@ -7,7 +7,7 @@ Windows tray companion for the DotNetWatch MCP backend.
 ## Project Type
 
 - SDK: `Microsoft.NET.Sdk`
-- Target framework(s): `net10.0-windows`
+- Target framework(s): `net11.0-windows`
 - Validation command:
 
 ```powershell

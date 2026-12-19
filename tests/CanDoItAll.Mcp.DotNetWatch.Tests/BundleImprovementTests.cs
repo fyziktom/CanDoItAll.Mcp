@@ -209,7 +209,7 @@ public sealed class BundleImprovementTests
             EntryPath: @"C:\repo\publish\CanDoItAll.Web.dll",
             WorkingDirectory: @"C:\repo\publish",
             Configuration: "Release",
-            Framework: "net10.0",
+            Framework: "net11.0",
             Arguments: ["--urls", "http://127.0.0.1:5500"],
             EnvironmentOverlay: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             Urls: ["http://127.0.0.1:5500"],

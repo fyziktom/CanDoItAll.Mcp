@@ -1,7 +1,7 @@
 # CanDoItAll.Mcp
 
 [![CI](https://github.com/fyziktom/CanDoItAll.Mcp/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/fyziktom/CanDoItAll.Mcp/actions/workflows/ci.yml)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 CanDoItAll.Mcp contains the CanDoItAll MCP servers, shared MCP runtime libraries, and
@@ -44,7 +44,7 @@ boundaries and current standards-adoption exceptions.
 
 ## Requirements
 
-- The .NET 10 SDK selected by [global.json](global.json).
+- The .NET 11 SDK selected by [global.json](global.json).
 - Sibling checkouts of `CanDoItAll` and `CanDoItAll.CodeAnalysis`.
 - A sibling `CanDoItAll.Components` checkout for the current component catalog.
 - Windows for the tray application and the machine-level resetup workflow.

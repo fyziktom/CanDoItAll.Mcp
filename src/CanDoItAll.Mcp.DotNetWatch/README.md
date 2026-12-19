@@ -7,7 +7,7 @@ MCP adapter and backend for supervising dotnet watch, app readiness, browser ses
 ## Project Type
 
 - SDK: `Microsoft.NET.Sdk`
-- Target framework(s): `net10.0`
+- Target framework(s): `net11.0`
 - Validation command:
 
 ```powershell

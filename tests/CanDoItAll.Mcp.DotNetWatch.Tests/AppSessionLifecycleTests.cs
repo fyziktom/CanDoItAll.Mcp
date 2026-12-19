@@ -14,7 +14,7 @@ public sealed class AppSessionLifecycleTests
 
         session.NoteLog(CreateLogEntry(10, "dotnet watch : File added: .\\McpRestartProbe.cs"));
         session.NoteLog(CreateLogEntry(11, "dotnet watch : Restart is needed to apply the changes."));
-        session.NoteLog(CreateLogEntry(12, "dotnet watch : [CanDoItAll.Web (net10.0)] Exited"));
+        session.NoteLog(CreateLogEntry(12, "dotnet watch : [CanDoItAll.Web (net11.0)] Exited"));
 
         var status = session.ToStatusData();
 
@@ -37,7 +37,7 @@ public sealed class AppSessionLifecycleTests
         session.MarkHealthy(CreateHealthySnapshot(watchIteration: 3, runtimePid: 5100));
         session.NoteLog(CreateLogEntry(20, "dotnet watch : File deleted: .\\McpRestartProbe.cs"));
         session.NoteLog(CreateLogEntry(21, "dotnet watch : Restart is needed to apply the changes."));
-        session.NoteLog(CreateLogEntry(22, "dotnet watch : [CanDoItAll.Web (net10.0)] Exited"));
+        session.NoteLog(CreateLogEntry(22, "dotnet watch : [CanDoItAll.Web (net11.0)] Exited"));
 
         var staleRuntimeSnapshot = CreateHealthySnapshot(watchIteration: 3, runtimePid: 5100);
         var replacementRuntimeSnapshot = CreateHealthySnapshot(watchIteration: 4, runtimePid: 6200);
@@ -53,7 +53,7 @@ public sealed class AppSessionLifecycleTests
         session.MarkHealthy(CreateHealthySnapshot(watchIteration: 7, runtimePid: 7100, hotReloadGeneration: 0));
 
         session.NoteLog(CreateLogEntry(30, "dotnet watch : File updated: .\\Components\\Pages\\Home.razor"));
-        session.NoteLog(CreateLogEntry(31, "dotnet watch : [CanDoItAll.Web (net10.0)] Hot reload succeeded."));
+        session.NoteLog(CreateLogEntry(31, "dotnet watch : [CanDoItAll.Web (net11.0)] Hot reload succeeded."));
         session.MarkHealthy(CreateHealthySnapshot(watchIteration: 7, runtimePid: 7100, hotReloadGeneration: 1));
 
         var status = session.ToStatusData();
@@ -81,7 +81,7 @@ public sealed class AppSessionLifecycleTests
         session.MarkHealthy(CreateHealthySnapshot(watchIteration: 4, runtimePid: 4100, hotReloadGeneration: 0));
 
         session.NoteLog(CreateLogEntry(40, "dotnet watch : File updated: .\\Pages\\Projects.razor"));
-        session.NoteLog(CreateLogEntry(41, "dotnet watch : [CanDoItAll.Web (net10.0)] Hot reload succeeded."));
+        session.NoteLog(CreateLogEntry(41, "dotnet watch : [CanDoItAll.Web (net11.0)] Hot reload succeeded."));
 
         var staleSnapshot = CreateHealthySnapshot(watchIteration: 4, runtimePid: 4100, hotReloadGeneration: 0);
         Assert.False(session.ConfirmsCurrentGeneration(staleSnapshot));

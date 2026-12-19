@@ -409,7 +409,7 @@ public sealed class InfrastructureTests
             workspaceRoot,
             AppRunMode.WatchRun,
             "Debug",
-            Framework: "net10.0",
+            Framework: "net11.0",
             LaunchProfile: "https",
             Arguments: [],
             EnvironmentOverlay: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
@@ -442,7 +442,7 @@ public sealed class InfrastructureTests
             @"C:\repo",
             AppRunMode.WatchRun,
             "Debug",
-            Framework: "net10.0",
+            Framework: "net11.0",
             LaunchProfile: "https",
             Arguments: [],
             EnvironmentOverlay: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
@@ -459,7 +459,7 @@ public sealed class InfrastructureTests
         Assert.DoesNotContain(@"C:\repo\.mcp-state\artifacts\app-projects\app-12345678", arguments);
         Assert.Contains("--property:UseAppHost=false", arguments);
         Assert.Contains("--framework", arguments);
-        Assert.Contains("net10.0", arguments);
+        Assert.Contains("net11.0", arguments);
         Assert.Contains("--launch-profile", arguments);
         Assert.Contains("https", arguments);
         Assert.Equal("--", arguments[^4]);
