@@ -21,17 +21,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll.CodeAnalysis
-          ref: 447db91f8698f4856ed72a3b7946d46a927b89a5
+          ref: 333cfd8c81069b64c2d766370441fdd29490a965
           path: CanDoItAll.CodeAnalysis
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll.Components
-          ref: 89892c89b1d7a305adf5249e7312003aebbc5597
+          ref: 612a0d332b9dc212c807aeb33baf2ac943554535
           path: CanDoItAll.Components
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll
-          ref: 39ec5859747451dcc07cf635e8f544906550947b
+          ref: 2f8308cb5415c3fae068650265a4a7814777a102
           path: CanDoItAll
       - uses: actions/setup-dotnet@v5
         with:
