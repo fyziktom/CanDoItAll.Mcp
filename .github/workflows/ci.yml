@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll
-          ref: 373976d5ccdf9fa993ba9485a7b924ed0bca0477
+          ref: 1feb2d20dd899fabaa41c331ef711a6fbfc3d98f
           path: CanDoItAll
       - uses: actions/setup-dotnet@v5
         with:
