@@ -26,12 +26,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll.Components
-          ref: 612a0d332b9dc212c807aeb33baf2ac943554535
+          ref: b4a91974e9e7d91b0a139b241e3b7082598c18ff
           path: CanDoItAll.Components
       - uses: actions/checkout@v6
         with:
           repository: fyziktom/CanDoItAll
-          ref: 1feb2d20dd899fabaa41c331ef711a6fbfc3d98f
+          ref: 234330eef76ee8ac68fad3626890b085a182ce8c
           path: CanDoItAll
       - uses: actions/setup-dotnet@v5
         with:
